@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Money 2027</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Money 2027"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#10191e" media="(prefers-color-scheme: dark)">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--soft:light-dark(#4d5a61,#a9b8c0);--pane:light-dark(#e3ecf0,#1c2a32);--line:light-dark(#c3d0d6,#34454f);--red:light-dark(#e3120b,#ff6257);--slate:light-dark(#2e6f8e,#6fb4d4);--on:light-dark(#fff,#10191e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1080px;margin:auto;padding-left:max(16px,4vw,env(safe-area-inset-left));padding-right:max(16px,4vw,env(safe-area-inset-right))}header{padding-top:env(safe-area-inset-top)}
+header:before{content:"";display:block;width:52px;height:14px;background:var(--red)}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:10px}
+nav button{flex:none;background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);border-radius:0;padding:0 12px}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--red)}
+main{padding-block:20px calc(90px + env(safe-area-inset-bottom))}
+h1,h2{font-family:ui-serif,Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,6vw,50px)}h2{font-size:22px;margin-bottom:12px}
+p{margin:6px 0;color:var(--soft)}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:4px}
+input,select{width:100%;background:var(--bg);border:1px solid var(--line);padding:0 12px;font-size:16px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-weight:500}
+button.go{background:var(--red);border-color:var(--red);color:var(--on);font-weight:600}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--soft)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1 1 150px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:28px}
+.pane{background:var(--pane);padding:20px}
+.bar{display:flex;height:12px;background:var(--pane);overflow:hidden}
+.bar i{background:var(--slate)}.bar .r{background:var(--red)}
+.big{height:34px;margin:16px 0 10px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:end}
+.facts b{display:block;font-size:20px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.chips button{padding:0 12px}.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}
+.item .top{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;overflow-wrap:anywhere}
+.item .top span:last-child{text-align:right;color:var(--soft);flex:none}
+.over,.err{color:var(--red)!important}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) 130px 52px 44px;gap:8px;align-items:center;padding:5px 0}
+.cat span{font-size:14px;color:var(--soft);text-align:right}
+.x{padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.sec{margin-top:32px}
+.mrow{display:grid;grid-template-columns:44px minmax(0,1fr) 110px;gap:10px;align-items:center;padding:6px 0}
+.mrow span:last-child{text-align:right}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 4px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}th{font-weight:500;color:var(--soft);font-size:14px}
+svg{display:block;width:100%;height:220px}
+a{color:var(--slate)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:4px}
+#toast button{background:none;border-color:currentColor}
+#status{font-size:14px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){td,th{font-size:13px}.cat{grid-template-columns:minmax(0,1fr) 44px 44px;padding:9px 0}.cat input:first-child{grid-column:1/-1}}
+</style></head><body>
+<header><nav aria-label="Sections">
+<button data-v="month">This month</button><button data-v="plan">Plan</button><button data-v="year">Year</button><button data-v="worth">Net worth</button><button data-v="goals">Goals</button><button data-v="sync">Devices</button>
+</nav><p id="status" role="status"></p></header>
+<main>
+<section id="month">
+ <div class="row"><button id="prev" aria-label="Previous month">‹</button><strong id="mname"></strong><button id="next" aria-label="Next month">›</button></div>
+ <h1 id="mhead" style="margin-top:16px"></h1><p id="msub"></p>
+ <div class="bar big" id="mbar"></div>
+ <div class="facts" id="mfacts"></div>
+ <div class="two">
+  <form id="add" class="pane" autocomplete="off">
+   <h2 id="addh">Add an entry</h2>
+   <label>Amount in ₹<input id="amt" inputmode="text" placeholder="450, 2,500 or 1.2L"></label>
+   <div id="chips"></div>
+   <div class="row"><label class="grow">Date (blank means today)<input id="date" type="date" min="2026-12-01" max="2027-12-31"></label><label class="grow">Note (optional)<input id="note" maxlength="80"></label></div>
+   <p id="aerr" class="err" role="alert"></p>
+   <div class="row"><button class="go" id="save">Add</button><button type="button" id="cancel" hidden>Cancel</button></div>
+  </form>
+  <div><h2>Budget so far</h2><div id="mcats"></div></div>
+ </div>
+ <div class="sec"><h2>Entries</h2><div id="list"></div>
+  <label style="max-width:280px;margin-top:20px">Salary this month, if different<input id="msal"></label></div>
+</section>
+<section id="plan" hidden>
+ <h1>Plan a normal month</h1>
+ <div class="row" style="margin-top:18px;align-items:end"><label class="grow" style="max-width:300px">Monthly take-home salary in ₹<input id="salary" placeholder="80,000 or 1.5L"></label><button id="split">Suggest a split</button></div>
+ <p>The suggestion is a rule of thumb: 50% needs, 20% wants, 30% investing. Change any amount after.</p>
+ <div class="bar big" id="pbar"></div><p id="pleft" aria-live="polite"></p>
+ <div id="cats"></div>
+ <form id="addcat" class="row sec"><label class="grow">New category<input id="cname" maxlength="40"></label><label class="grow">Type<select id="ctype"><option value="need">Need</option><option value="want">Want</option><option value="invest">Investing</option></select></label><button style="align-self:end">Add category</button></form>
+</section>
+<section id="year" hidden><h1 id="yhead"></h1><p>Red is spent, blue is invested. The figure is what was left over.</p><div id="yrows" class="sec"></div><div class="sec"><h2>Invested this year against plan</h2><div id="yinv"></div></div></section>
+<section id="worth" hidden>
+ <h1 id="whead"></h1><p id="wsub"></p><svg id="chart" role="img" aria-label="Net worth by month"></svg>
+ <div class="pane sec"><h2>Month-end balances</h2><label style="max-width:240px">Month<select id="bm"></select></label><div class="grid" id="bal" style="margin-top:12px"></div><p>Amounts save as you leave each box. </p></div>
+ <div class="sec"><table><thead><tr><th>Month</th><th>Net worth</th><th>Change</th><th>Market move</th></tr></thead><tbody id="wrows"></tbody></table><p>Market move covers mutual funds and stocks, after taking out money you added.</p></div>
+</section>
+<section id="goals" hidden>
+ <h1>What you're saving for</h1><div id="glist" class="sec"></div>
+ <button id="efund" hidden>Add an emergency fund: six months of needs</button>
+ <form id="addgoal" class="pane sec" autocomplete="off"><h2>Add a goal</h2><div class="grid"><label>Name<input id="gn" maxlength="50"></label><label>Target in ₹<input id="gt"></label><label>Saved so far in ₹<input id="gs"></label><label>Needed by<input id="gb" type="date"></label></div><p id="gerr" class="err" role="alert"></p><button class="go">Add goal</button></form>
+</section>
+<section id="sync" hidden>
+ <h1>iPhone and Mac</h1><p>Your entries are stored only on this device. Send a file to the other one to combine them. Nothing is counted twice, and the newest change wins.</p>
+ <div class="two"><div class="pane"><h2>Send from this device</h2><p>Saves everything in one file. AirDrop it, or keep it in iCloud Drive as a backup.</p><button class="go" id="send">Send my entries</button><p id="sent"></p></div>
+ <div class="pane"><h2>Bring in a file</h2><p>Pick the file from your other device, or a backup you saved earlier.</p><label>File<input id="file" type="file" accept=".json,application/json" style="padding:8px"></label><p id="got" role="status"></p></div></div>
+ <p class="sec">The file isn't locked with a password, so send it only to yourself. Send one every week: if this device is lost or the app is deleted, that file is your only copy.</p>
+</section>
+</main>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const inr=n=>(n<0?'-':'')+'₹'+Math.abs(Math.round(n||0)).toLocaleString('en-IN'),sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const parse=s=>{const m=String(s).toLowerCase().replace(/[₹,\s]/g,'').match(/^(\d*\.?\d+)(k|l|lakh|lakhs|cr|crore)?$/);return m?Math.round(m[1]*({k:1e3,l:1e5,c:1e7}[(m[2]||'')[0]]||1)):null};
+const pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;
+const MS=['2026-12',...Array.from({length:12},(_,i)=>'2027-'+String(i+1).padStart(2,'0'))];
+const name=(m,o)=>new Date(+m.slice(0,4),m.slice(5)-1,1).toLocaleDateString('en-IN',o||{month:'long',year:'numeric'});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const D=[['rent','Rent and home','need',25],['food','Groceries','need',8],['bills','Bills and phone','need',5],['move','Transport','need',5],['ins','Insurance and health','need',4],['emi','Loan EMIs and family','need',3],['eat','Eating out','want',5],['shop','Shopping','want',5],['trip','Travel','want',6],['fun','Fun and subscriptions','want',2],['misc','Everything else','want',2],['ef','Emergency fund','invest',6],['mf','Mutual funds','invest',6],['in','Indian stocks and ETFs','invest',6],['us','US stocks','invest',6],['ppf','PPF and NPS','invest',6]];
+const base={salary:0,cats:Object.fromEntries(D.map(([i,n,t],o)=>[i,{n,t,b:0,o}])),goals:{}};
+const T={need:'Needs',want:'Wants',invest:'Investing'},B=[['mf','Mutual funds'],['in','Indian stocks and ETFs'],['us','US stocks'],['pf','PF, PPF and NPS'],['cash','Cash and FDs'],['loan','Loans you owe']];
+let docs={},col=null,ready=false,view='month',mon=MS.includes(today().slice(0,7))?today().slice(0,7):MS.at(today()<'2026'?0:-1),cat=null,edit=null,timer;
+const plan=()=>docs.plan||base,mdoc=m=>docs['m-'+m]||{};
+const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([id,v])=>({id,...v}));
+const cats=t=>live(plan().cats).filter(c=>!c.x&&(!t||c.t===t)).sort((a,b)=>a.o-b.o);
+const ents=m=>live(mdoc(m).e);
+const typ=c=>c==='inc'?'inc':plan().cats[c]?.t||'want',cname=c=>c==='inc'?'Extra income':plan().cats[c]?.n||'Other';
+const tot=m=>{const e=ents(m),f=g=>sum(e.filter(x=>g(typ(x.c))).map(x=>x.a)),sal=mdoc(m).salary??plan().salary;return{sal,inc:sal+f(t=>t==='inc'),spent:f(t=>t==='need'||t==='want'),inv:f(t=>t==='invest')}};
+const budget=t=>sum(cats(t).map(c=>c.b)),by=(m,c)=>sum(ents(m).filter(x=>x.c===c).map(x=>x.a));
+
+const merge=(a,b)=>{const r={...a};for(const k in b)r[k]=b[k]&&typeof b[k]==='object'?merge(Object.hasOwn(r,k)&&r[k]||{},b[k]):b[k];return r};
+// every value is kept as path -> [value, time changed], so two devices can be combined
+const KEY='money2027',I='[a-z0-9]{1,40}',M='m-202[67]-\\d\\d',N=v=>typeof v==='number'&&isFinite(v),Z=v=>v===null||N(v),S=v=>typeof v==='string'&&v.length<200,X=v=>v===null,DT=v=>/^\d{4}-\d\d-\d\d$/.test(v);
+const RULES=[['plan/salary',N],[`plan/cats/${I}/n`,S],[`plan/cats/${I}/t`,v=>['need','want','invest'].includes(v)],[`plan/cats/${I}/[bo]`,N],[`plan/cats/${I}/x`,v=>typeof v==='boolean'],[`plan/goals/${I}`,X],[`plan/goals/${I}/n`,S],[`plan/goals/${I}/(t|s|at)`,N],[`plan/goals/${I}/by`,v=>v===''||DT(v)],[`${M}/salary`,Z],[`${M}/e/${I}`,X],[`${M}/e/${I}/(a|at)`,N],[`${M}/e/${I}/c`,v=>/^[a-z0-9]{1,40}$/.test(v)],[`${M}/e/${I}/d`,DT],[`${M}/e/${I}/n`,S],[`${M}/b/(mf|in|us|pf|cash|loan)`,Z]].map(([p,f])=>[new RegExp('^'+p+'$'),f]);
+const good=(p,x)=>Array.isArray(x)&&N(x[1])&&x[1]<Date.now()+864e5&&RULES.some(([re,f])=>re.test(p)&&f(x[0]));
+let state={};
+const load=()=>{const s=localStorage.getItem(KEY);state=s?JSON.parse(s):{}};
+function build(){
+ const o={};
+ for(const[p,[v]]of Object.entries(state).sort((a,b)=>a[1][1]-b[1][1])){const k=p.split('/'),l=k.pop();let n=o;for(const x of k)n=Object.hasOwn(n,x)&&n[x]?n[x]:n[x]={};n[l]=v}
+ for(const d in o){for(const i in o[d].e||{})if(!(o[d].e[i]?.a&&o[d].e[i].d))delete o[d].e[i]}
+ o.plan=merge(base,o.plan||{});for(const i in o.plan.goals)if(!(o.plan.goals[i]?.n&&o.plan.goals[i].t))delete o.plan.goals[i];
+ for(const i in o.plan.cats)if(!o.plan.cats[i].n)delete o.plan.cats[i];
+ docs=o}
+const keep=()=>localStorage.setItem(KEY,JSON.stringify(state));
+async function put(id,patch){
+ try{load();const t=Math.max(Date.now(),1+Object.values(state).reduce((a,x)=>Math.max(a,x[1]),0));
+  const walk=(p,v)=>{if(v&&typeof v==='object')for(const k in v)walk(p+'/'+k,v[k]);else state[p]=[v,t]};walk(id,patch);keep();build();draw();return true}
+ catch(e){status('That change did not save. This device may be out of storage.',1);return false}}
+function status(t,bad){$('status').textContent=t;$('status').hidden=!t;$('status').className=bad?'err':''}
+function toast(t,undo){clearTimeout(timer);$('toast').hidden=false;$('toast').firstChild.textContent=t;const b=$('toast').lastChild;b.hidden=!undo;b.onclick=()=>{$('toast').hidden=true;undo()};timer=setTimeout(()=>$('toast').hidden=true,7000)}
+const typing=el=>el.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName);
+const fill=(el,html)=>{if(!typing(el))el.innerHTML=html};
+const val=(el,v)=>{if(document.activeElement!==el)el.value=v?Math.round(v).toLocaleString('en-IN'):''};
+const seg=(r,b)=>`<i class="r" style="width:${r}%"></i><i style="width:${b}%"></i>`;
+
+function drawMonth(){
+ const t=tot(mon),pi=Math.max(budget('invest'),t.inv),left=t.inc-t.spent-pi;
+ $('mname').textContent=name(mon);$('prev').disabled=mon===MS[0];$('next').disabled=mon===MS.at(-1);
+ $('mhead').textContent=!t.inc?'Start with your salary':left<0?inr(-left)+' over this month':inr(left)+' left to spend';
+ if(!t.inc)$('msub').innerHTML='Enter it once in <a href="#plan">Plan</a> and this page works out the rest.';
+ else $('msub').textContent=`After setting aside ${inr(pi)} for investing.`;
+ const all=Math.max(t.inc,t.spent+t.inv);
+ $('mbar').innerHTML=seg(pct(t.spent,all),pct(t.inv,all));
+ $('mfacts').innerHTML=[['Money in',t.inc],['Spent',t.spent],['Invested',t.inv]].map(([a,b])=>`<div>${a}<b>${inr(b)}</b></div>`).join('');
+ $('chips').innerHTML=Object.keys(T).map(k=>`<label>${T[k]}</label><div class="chips">${cats(k).map(chip).join('')}</div>`).join('')+`<label>Money in</label><div class="chips">${chip({id:'inc',n:'Extra income'})}</div>`;
+ $('mcats').innerHTML=cats().map(c=>{const a=by(mon,c.id),o=c.t!=='invest'&&a>c.b;return a||c.b?`<div class="item"><div class="top"><span>${esc(c.n)}</span><span class="${o?'over':''}">${o&&c.b?inr(a-c.b)+' over':inr(a)+(c.b?' of '+inr(c.b):'')}</span></div><div class="bar"><i class="${c.t==='invest'?'':'r'}" style="width:${pct(a,c.b||a)}%"></i></div></div>`:''}).join('')||'<p>Set your budget in <a href="#plan">Plan</a> to see each category here.</p>';
+ $('list').innerHTML=ents(mon).sort((a,b)=>b.d.localeCompare(a.d)||b.at-a.at).map(e=>`<div class="item row"><div class="grow"><strong>${inr(e.a)}</strong> ${esc(cname(e.c))}<br><small>${+e.d.slice(8)} ${name(mon,{month:'short'})}${e.n?', '+esc(e.n):''}</small></div><button data-e="${esc(e.id)}">Edit</button><button data-d="${esc(e.id)}">Delete</button></div>`).join('')||'<p>Nothing logged for this month yet.</p>';
+ val($('msal'),mdoc(mon).salary);$('msal').placeholder=plan().salary?inr(plan().salary):'';
+}
+const chip=c=>`<button type="button" data-c="${esc(c.id)}" aria-pressed="${cat===c.id}">${esc(c.n)}</button>`;
+function planSum(){
+ const s=plan().salary,b=budget(),l=s-b;
+ $('pbar').innerHTML=seg(pct(budget('need')+budget('want'),Math.max(s,b)),pct(budget('invest'),Math.max(s,b)));
+ $('pleft').textContent=!s?'Enter your salary to begin.':l>0?inr(l)+' still to assign':l<0?inr(-l)+' more than your salary':'Every rupee has a job.';
+ $('pleft').className=l<0?'err':'';
+ for(const c of cats()){const e=document.querySelector(`[data-p="${CSS.escape(c.id)}"]`);if(e)e.textContent=s?Math.round(c.b/s*100)+'%':''}
+}
+function drawPlan(){
+ val($('salary'),plan().salary);$('split').disabled=!plan().salary;
+ fill($('cats'),Object.keys(T).map(k=>`<div class="sec"><h2>${T[k]}</h2>${cats(k).map(c=>`<div class="cat"><input id="n-${esc(c.id)}" data-n="${esc(c.id)}" value="${esc(c.n)}" aria-label="Category name" maxlength="40"><input id="b-${esc(c.id)}" data-b="${esc(c.id)}" value="${c.b?c.b.toLocaleString('en-IN'):''}" placeholder="₹0" aria-label="${esc(c.n)} monthly amount"><span data-p="${esc(c.id)}"></span><button class="x" data-x="${esc(c.id)}" aria-label="Remove ${esc(c.n)}">×</button></div>`).join('')}</div>`).join(''));
+ planSum();
+}
+function drawYear(){
+ const ms=MS.slice(1),ts=ms.map(tot),on=ts.map((t,i)=>ents(ms[i]).length>0),inv=sum(ts.map(t=>t.inv)),top=Math.max(1,...ts.map(t=>Math.max(t.inc,t.spent+t.inv)));
+ $('yhead').textContent=inr(inv)+' invested in 2027';
+ $('yrows').innerHTML=ts.map((t,i)=>`<div class="mrow"><span>${name(ms[i],{month:'short'})}</span><div class="bar" style="height:20px">${seg(pct(t.spent,top),pct(t.inv,top))}</div><span>${on[i]?inr(t.inc-t.spent-t.inv):'No entries'}</span></div>`).join('');
+ $('yinv').innerHTML=cats('invest').map(c=>{const a=sum(ms.map(m=>by(m,c.id))),y=c.b*12;return`<div class="item"><div class="top"><span>${esc(c.n)}</span><span>${inr(a)} of ${inr(y)}</span></div><div class="bar"><i style="width:${pct(a,y||a)}%"></i></div></div>`}).join('');
+}
+const nw=m=>{const b=mdoc(m).b;if(!b||!B.some(([k])=>b[k]!=null))return null;return sum(B.slice(0,5).map(([k])=>b[k]))-(b.loan||0)};
+const fund=m=>{const b=mdoc(m).b||{};return['mf','in','us'].some(k=>b[k]!=null)?sum([b.mf,b.in,b.us]):null};
+let bmon=mon;
+function drawWorth(){
+ const pts=MS.map((m,i)=>[i,nw(m)]).filter(p=>p[1]!=null),l=pts.at(-1);
+ $('whead').textContent=l?inr(l[1])+' net worth':'Add your first balances';
+ $('wsub').textContent=l?'At the end of '+name(MS[l[0]])+(pts.length>1?`, ${l[1]<pts[0][1]?'down':'up'} ${inr(Math.abs(l[1]-pts[0][1]))} since ${name(MS[pts[0][0]])}.`:'.'):'December 2026 is your starting point for the year.';
+ $('bm').innerHTML=MS.map(m=>`<option value="${m}"${m===bmon?' selected':''}>${name(m)}</option>`).join('');
+ fill($('bal'),B.map(([k,n])=>{const v=mdoc(bmon).b?.[k];return`<label>${n}<input id="bal-${k}" data-k="${k}" value="${v!=null?v.toLocaleString('en-IN'):''}" placeholder="₹"></label>`}).join(''));
+ $('wrows').innerHTML=MS.map((m,i)=>{const n=nw(m);if(n==null)return'';const p=i?nw(MS[i-1]):null,f=fund(m),g=i?fund(MS[i-1]):null;return`<tr><td>${name(m,{month:'short',year:'2-digit'})}</td><td>${inr(n)}</td><td>${p==null?'':inr(n-p)}</td><td>${f==null||g==null?'':inr(f-g-by(m,'mf')-by(m,'in')-by(m,'us'))}</td></tr>`}).join('');
+ chart(pts);
+}
+function chart(pts){
+ const s=$('chart'),w=s.clientWidth,h=220;s.style.display=pts.length>1?'':'none';if(pts.length<2||!w)return;
+ const v=pts.map(p=>p[1]),lo=Math.min(0,...v),hi=Math.max(1,...v),x=i=>20+i/12*(w-40),y=n=>180-(n-lo)/(hi-lo)*145;
+ s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ s.innerHTML=`<line x1="20" x2="${w-20}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/><polyline points="${pts.map(p=>x(p[0])+','+y(p[1])).join(' ')}" fill="none" stroke="var(--slate)" stroke-width="3"/>`+pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4" fill="var(--red)"/>`).join('')+MS.map((m,i)=>i%3?'':`<text x="${x(i)}" y="210" text-anchor="${i===12?'end':i?'middle':'start'}" font-size="13" fill="var(--soft)">${name(m,{month:'short',year:'2-digit'})}</text>`).join('');
+}
+function drawSync(){const t=localStorage.getItem(KEY+'-sent');$('sent').textContent=t?'Last sent '+new Date(+t).toLocaleDateString('en-IN',{day:'numeric',month:'long'})+'.':'Not sent yet.'}
+const months=d=>{const t=today();return Math.max(1,(d.slice(0,4)-t.slice(0,4))*12+(d.slice(5,7)-t.slice(5,7)))};
+function drawGoals(){
+ const g=live(plan().goals).sort((a,b)=>a.at-b.at),n=budget('need');
+ fill($('glist'),g.map(o=>{const r=Math.max(0,o.t-o.s);return`<div class="item"><div class="top"><strong>${esc(o.n)}</strong><span>${inr(o.s)} of ${inr(o.t)}</span></div><div class="bar"><i style="width:${pct(o.s,o.t)}%"></i></div><p>${r?o.by?`Save ${inr(r/months(o.by))} a month to get there by ${name(o.by.slice(0,7))}.`:inr(r)+' to go.':'Done.'}</p><div class="row" style="align-items:end"><label class="grow">Saved so far<input id="gs-${esc(o.id)}" data-gs="${esc(o.id)}" value="${(o.s||0).toLocaleString('en-IN')}"></label><label class="grow">Target<input id="gt-${esc(o.id)}" data-gt="${esc(o.id)}" value="${o.t.toLocaleString('en-IN')}"></label><label class="grow">Needed by<input id="gb-${esc(o.id)}" type="date" data-gb="${esc(o.id)}" value="${esc(o.by||'')}"></label><button data-gx="${esc(o.id)}">Delete</button></div></div>`}).join('')||'<p>No goals yet. A trip, a gadget, a safety cushion: add one below.</p>');
+ $('efund').hidden=!n||g.some(o=>o.n==='Emergency fund');
+}
+const draw=()=>({month:drawMonth,plan:drawPlan,year:drawYear,worth:drawWorth,goals:drawGoals,sync:drawSync})[view]();
+function show(){const h=location.hash.slice(1);view=['month','plan','year','worth','goals','sync'].includes(h)?h:'month';for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==view;for(const b of document.querySelectorAll('nav button'))b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');draw()}
+const reset=()=>{edit=null;cat=null;for(const i of['amt','date','note'])$(i).value='';$('save').textContent='Add';$('addh').textContent='Add an entry';$('cancel').hidden=true;$('aerr').textContent=''};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v)location.hash=v};
+addEventListener('hashchange',()=>{show();scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))});
+$('prev').onclick=()=>{mon=MS[MS.indexOf(mon)-1];draw()};$('next').onclick=()=>{mon=MS[MS.indexOf(mon)+1];draw()};
+$('chips').onclick=e=>{const c=e.target.dataset.c;if(!c)return;cat=c;for(const b of $('chips').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.c===c)};
+$('cancel').onclick=()=>{reset();draw()};
+$('add').onsubmit=async e=>{e.preventDefault();
+ const a=parse($('amt').value),d=$('date').value||today(),m=d.slice(0,7);
+ const er=!a?'Enter an amount, like 450 or 1.2L.':!cat?'Pick a category.':!MS.includes(m)?'Pick a date between December 2026 and December 2027.':'';
+ $('aerr').textContent=er;if(er)return;
+ const id=edit?.id||uid(),old=edit,rec={a,c:cat,d,n:$('note').value.trim(),at:edit?.at||Date.now()};
+ $('save').disabled=true;const ok=await put('m-'+m,{e:{[id]:rec}});$('save').disabled=false;
+ if(!ok)return;
+ if(old&&old.m!==m)await put('m-'+old.m,{e:{[id]:null}});
+ mon=m;reset();draw();toast(old?'Entry updated':`${inr(a)} added to ${cname(rec.c)}`,old?null:()=>put('m-'+m,{e:{[id]:null}}))};
+$('list').onclick=e=>{const{e:i,d}=e.target.dataset,o=ents(mon).find(x=>x.id===(i||d));if(!o)return;
+ if(i){edit={id:i,m:mon,at:o.at};cat=o.c;$('amt').value=o.a.toLocaleString('en-IN');$('date').value=o.d;$('note').value=o.n||'';$('save').textContent='Save changes';$('addh').textContent='Edit entry';$('cancel').hidden=false;draw();$('add').scrollIntoView({block:'center'});$('amt').focus()}
+ else{const m=mon,{id,...rec}=o;if(edit?.id===id)reset();put('m-'+m,{e:{[id]:null}});toast('Entry deleted',()=>put('m-'+m,{e:{[id]:rec}}))}};
+const num=(el,f)=>{const s=el.value.trim(),n=s?parse(s):0;if(n==null){el.setAttribute('aria-invalid','true');status('Use a number, like 12,000 or 1.2L.',1);return}el.removeAttribute('aria-invalid');f(n,!s)};
+$('msal').onchange=e=>num(e.target,(n,blank)=>put('m-'+mon,{salary:blank?null:n}));
+$('salary').onchange=e=>num(e.target,n=>put('plan',{salary:n}));
+$('split').onclick=()=>{const s=plan().salary,old=plan().cats,has=budget()>0,c=Object.fromEntries(live(old).map(x=>[x.id,{b:x.x?0:Math.round(s*(D.find(d=>d[0]===x.id)?.[3]||0)/100)}]));put('plan',{cats:c});toast('Split filled in',has?()=>put('plan',{cats:Object.fromEntries(live(old).map(x=>[x.id,{b:x.b}]))}):null)};
+$('cats').onchange=e=>{const{b,n}=e.target.dataset;if(b)num(e.target,v=>put('plan',{cats:{[b]:{b:v}}}));else if(n&&e.target.value.trim())put('plan',{cats:{[n]:{n:e.target.value.trim()}}})};
+$('cats').onclick=e=>{const x=e.target.dataset.x;if(!x)return;put('plan',{cats:{[x]:{x:true}}});if(cat===x)cat=null;toast('Category removed',()=>put('plan',{cats:{[x]:{x:false}}}))};
+$('addcat').onsubmit=async e=>{e.preventDefault();const n=$('cname').value.trim();if(!n)return;if(await put('plan',{cats:{['c'+uid()]:{n,t:$('ctype').value,b:0,o:Date.now()}}})){$('cname').value='';toast(n+' added')}};
+$('bm').onchange=e=>{bmon=e.target.value;$('bm').blur();drawWorth()};
+$('bal').onchange=e=>num(e.target,(n,blank)=>put('m-'+bmon,{b:{[e.target.dataset.k]:blank?null:n}}));
+const goal=(n,t,s,b)=>put('plan',{goals:{['g'+uid()]:{n,t,s,by:b||'',at:Date.now()}}});
+$('efund').onclick=()=>goal('Emergency fund',budget('need')*6,0,'');
+$('addgoal').onsubmit=async e=>{e.preventDefault();const n=$('gn').value.trim(),t=parse($('gt').value),s=$('gs').value.trim()?parse($('gs').value):0;$('gerr').textContent=!n?'Give the goal a name.':!t?'Enter a target, like 50,000.':s==null?'Check the saved amount.':'';if($('gerr').textContent)return;if(await goal(n,t,s,$('gb').value))$('addgoal').reset()};
+$('glist').onchange=e=>{const d=e.target.dataset;if(d.gb)put('plan',{goals:{[d.gb]:{by:e.target.value}}});else num(e.target,n=>d.gs?put('plan',{goals:{[d.gs]:{s:n}}}):n&&put('plan',{goals:{[d.gt]:{t:n}}}))};
+$('glist').onclick=e=>{const x=e.target.dataset.gx;if(!x)return;const o=plan().goals[x];put('plan',{goals:{[x]:null}});toast('Goal deleted',()=>put('plan',{goals:{[x]:o}}))};
+document.addEventListener('focusout',()=>setTimeout(()=>{if(view!=='month')draw()},0));
+const ro=new ResizeObserver(()=>{if(view==='worth')drawWorth()});ro.observe(document.querySelector('main'));
+
+$('send').onclick=async()=>{
+ load();const f=new File([JSON.stringify({app:KEY,s:state})],`money-2027-${today()}.json`,{type:'application/json'});
+ try{if(navigator.maxTouchPoints>1&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+  localStorage.setItem(KEY+'-sent',Date.now());drawSync()}catch(e){if(e.name!=='AbortError')status('The file could not be sent. Try again.',1)}};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const j=JSON.parse(await f.text());if(j.app!==KEY||!j.s||typeof j.s!=='object')throw 0;
+  load();let n=0,bad=0;for(const[p,x]of Object.entries(j.s)){if(!good(p,x)){bad++;continue}if(!Object.hasOwn(state,p)||x[1]>state[p][1]){state[p]=[x[0],x[1]];n++}}
+  keep();build();$('got').textContent=(n?'Done. This device now has the entries from both.':'Already up to date. Nothing new in that file.')+(bad?` ${bad} unreadable values were skipped.`:'')}
+ catch(e){$('got').textContent='That file could not be read. Pick a file made by Money 2027.'}
+ e.target.value=''};
+try{load();build();ready=true;status('')}catch(e){status('Saved entries could not be opened on this device.',1)}
+addEventListener('storage',e=>{if(e.key===KEY){load();build();draw()}});
+show();navigator.storage?.persist?.();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone)status('Install this first, then add entries in the installed app. iPhone: Share, then Add to Home Screen. Mac Safari: File, then Add to Dock.');
+}
+</script></body></html>
